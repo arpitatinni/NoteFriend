@@ -27,4 +27,6 @@ def create_app():
     app.register_blueprint(auth)
     app.register_blueprint(admin)
 
+    from app import models
+
     return app
