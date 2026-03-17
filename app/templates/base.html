@@ -30,7 +30,7 @@
           </li>
           {% if current_user.is_authenticated %}
             <li class="nav-item">
-              <a class="nav-link" href="#">Upload Paper</a>
+              <a class="nav-link" href="{{ url_for('main.upload') }}">Upload Paper</a>
             </li>
             {% if current_user.is_admin %}
             <li class="nav-item">

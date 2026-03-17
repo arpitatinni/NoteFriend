@@ -30,3 +30,8 @@ def create_app():
     from app import models
 
     return app
+
+def allowed_file(filename):
+    from flask import current_app
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
