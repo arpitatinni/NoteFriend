@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Home — ExamArchive{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="fw-bold">📄 ExamArchive</h1>
+  <p class="lead text-muted">Find and share past exam papers for your university courses.</p>
+  {% if current_user.is_authenticated %}
+    <a href="#" class="btn btn-dark btn-lg mt-2">Upload a Paper</a>
+  {% else %}
+    <a href="{{ url_for('auth.register') }}" class="btn btn-dark btn-lg mt-2">Get Started</a>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-dark btn-lg mt-2 ms-2">Log In</a>
+  {% endif %}
+</div>
+{% endblock %}

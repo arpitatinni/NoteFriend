@@ -1,7 +1,8 @@
 from flask import Blueprint, render_template
+from flask_login import current_user
 
 main = Blueprint('main', __name__)
 
 @main.route('/')
 def home():
-    return '<h1>ExamArchive is working!</h1>'
+    return render_template('main/home.html')
