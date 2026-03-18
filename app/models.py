@@ -2,12 +2,11 @@ from app import db, login_manager
 from flask_login import UserMixin
 from datetime import datetime
 
-# This tells Flask-Login how to load a user from the database
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
 
-# ── Many-to-many link table between Paper and Tag ──────────────────────────
+# Many-to-many link between Paper and Tag
 paper_tags = db.Table('paper_tags',
     db.Column('paper_id', db.Integer, db.ForeignKey('paper.id'), primary_key=True),
     db.Column('tag_id',   db.Integer, db.ForeignKey('tag.id'),   primary_key=True)
@@ -28,28 +27,6 @@ class User(db.Model, UserMixin):
     def __repr__(self):
         return f"User('{self.username}', '{self.email}')"
 
-# ── Department ─────────────────────────────────────────────────────────────
-class Department(db.Model):
-    id      = db.Column(db.Integer, primary_key=True)
-    name    = db.Column(db.String(100), unique=True, nullable=False)
-
-    courses = db.relationship('Course', backref='department', lazy=True)
-
-    def __repr__(self):
-        return f"Department('{self.name}')"
-
-# ── Course ─────────────────────────────────────────────────────────────────
-class Course(db.Model):
-    id            = db.Column(db.Integer, primary_key=True)
-    name          = db.Column(db.String(120), nullable=False)
-    code          = db.Column(db.String(20),  nullable=False)
-    department_id = db.Column(db.Integer, db.ForeignKey('department.id'), nullable=False)
-
-    papers = db.relationship('Paper', backref='course', lazy=True)
-
-    def __repr__(self):
-        return f"Course('{self.code}', '{self.name}')"
-
 # ── Tag ────────────────────────────────────────────────────────────────────
 class Tag(db.Model):
     id   = db.Column(db.Integer, primary_key=True)
@@ -63,13 +40,21 @@ class Paper(db.Model):
     id          = db.Column(db.Integer, primary_key=True)
     title       = db.Column(db.String(200), nullable=False)
     filename    = db.Column(db.String(300), nullable=False)
-    year        = db.Column(db.Integer, nullable=False)
-    is_approved = db.Column(db.Boolean, default=False)
+    year        = db.Column(db.Integer,     nullable=False)
+    file_type   = db.Column(db.String(20),  nullable=False, default='Past Paper')
+                                            # 'Past Paper' or 'Note'
+    course_code = db.Column(db.String(20),  nullable=False)
+                                            # e.g. CSE220
+    course_name = db.Column(db.String(120), nullable=False)
+                                            # e.g. Data Structures
+    department  = db.Column(db.String(100), nullable=False)
+                                            # e.g. CSE
+    is_approved = db.Column(db.Boolean,  default=False)
     uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
-    uploader_id = db.Column(db.Integer, db.ForeignKey('user.id'),   nullable=False)
-    course_id   = db.Column(db.Integer, db.ForeignKey('course.id'), nullable=False)
+    uploader_id = db.Column(db.Integer,  db.ForeignKey('user.id'), nullable=False)
 
-    tags    = db.relationship('Tag',    secondary=paper_tags, backref='papers', lazy=True)
+    tags    = db.relationship('Tag',    secondary=paper_tags,
+                              backref='papers', lazy=True)
     ratings = db.relationship('Rating', backref='paper', lazy=True)
 
     def average_rating(self):
@@ -78,7 +63,7 @@ class Paper(db.Model):
         return round(sum(r.value for r in self.ratings) / len(self.ratings), 1)
 
     def __repr__(self):
-        return f"Paper('{self.title}', '{self.year}')"
+        return f"Paper('{self.title}', '{self.course_code}', '{self.year}')"
 
 # ── Rating ─────────────────────────────────────────────────────────────────
 class Rating(db.Model):

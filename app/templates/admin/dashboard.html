@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — ExamArchive{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold mb-0">Admin Dashboard</h3>
+  <div class="d-flex gap-2">
+    <span class="badge bg-warning text-dark fs-6">
+      {{ pending|length }} pending
+    </span>
+    <span class="badge bg-success fs-6">
+      {{ approved|length }} approved
+    </span>
+    <span class="badge bg-secondary fs-6">
+      {{ users|length }} users
+    </span>
+  </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-4" id="adminTabs">
+  <li class="nav-item">
+    <button class="nav-link active" data-bs-toggle="tab"
+            data-bs-target="#tab-pending">
+      Pending
+      {% if pending %}
+        <span class="badge bg-warning text-dark ms-1">{{ pending|length }}</span>
+      {% endif %}
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="tab"
+            data-bs-target="#tab-approved">
+      Approved
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="tab"
+            data-bs-target="#tab-users">
+      Users
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content">
+
+  <!-- ── Pending tab ──────────────────────────────────────────────────── -->
+  <div class="tab-pane fade show active" id="tab-pending">
+    {% if pending %}
+      {% for paper in pending %}
+      <div class="card shadow-sm mb-3 border-warning border-start border-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+
+            <div>
+              <span class="badge {% if paper.file_type == 'Note' %}
+                bg-success{% else %}bg-primary{% endif %} me-2">
+                {{ paper.file_type }}
+              </span>
+              <strong>{{ paper.title }}</strong>
+
+              <p class="text-muted small mb-1 mt-1">
+                <strong>{{ paper.course_code }}</strong>
+                — {{ paper.course_name }}
+                &nbsp;·&nbsp;
+                <span class="badge bg-dark">{{ paper.department }}</span>
+                &nbsp;·&nbsp; {{ paper.year }}
+              </p>
+
+              <p class="text-muted small mb-1">
+                Uploaded by
+                <strong>{{ paper.uploader.username }}</strong>
+                on {{ paper.uploaded_at.strftime('%d %b %Y, %I:%M %p') }}
+              </p>
+
+              {% for tag in paper.tags %}
+                <span class="badge bg-secondary me-1">{{ tag.name }}</span>
+              {% endfor %}
+            </div>
+
+            <!-- Action buttons -->
+            <div class="d-flex flex-column gap-2 ms-3">
+              <a href="{{ url_for('main.download', paper_id=paper.id) }}"
+                 class="btn btn-sm btn-outline-dark">
+                Preview
+              </a>
+              <a href="{{ url_for('admin.approve', paper_id=paper.id) }}"
+                 class="btn btn-sm btn-success">
+                Approve
+              </a>
+              <a href="{{ url_for('admin.reject', paper_id=paper.id) }}"
+                 class="btn btn-sm btn-danger"
+                 onclick="return confirm('Reject and delete this paper permanently?')">
+                Reject
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        <h5>No pending uploads</h5>
+        <p>Everything is reviewed. Check back later.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ── Approved tab ─────────────────────────────────────────────────── -->
+  <div class="tab-pane fade" id="tab-approved">
+    {% if approved %}
+      {% for paper in approved %}
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+
+            <div>
+              <span class="badge {% if paper.file_type == 'Note' %}
+                bg-success{% else %}bg-primary{% endif %} me-2">
+                {{ paper.file_type }}
+              </span>
+              <strong>{{ paper.title }}</strong>
+
+              <p class="text-muted small mb-1 mt-1">
+                <strong>{{ paper.course_code }}</strong>
+                — {{ paper.course_name }}
+                &nbsp;·&nbsp;
+                <span class="badge bg-dark">{{ paper.department }}</span>
+                &nbsp;·&nbsp; {{ paper.year }}
+              </p>
+
+              <p class="text-muted small mb-0">
+                By <strong>{{ paper.uploader.username }}</strong>
+                &nbsp;·&nbsp; ⭐ {{ paper.average_rating() }}
+              </p>
+            </div>
+
+            <div class="d-flex flex-column gap-2 ms-3">
+              <a href="{{ url_for('main.paper_detail', paper_id=paper.id) }}"
+                 class="btn btn-sm btn-outline-dark">View</a>
+              <a href="{{ url_for('admin.unapprove', paper_id=paper.id) }}"
+                 class="btn btn-sm btn-outline-warning"
+                 onclick="return confirm('Unpublish this paper?')">
+                Unpublish
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        <h5>No approved papers yet</h5>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ── Users tab ────────────────────────────────────────────────────── -->
+  <div class="tab-pane fade" id="tab-users">
+    <table class="table table-hover">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Joined</th>
+          <th>Uploads</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>{{ user.id }}</td>
+          <td>{{ user.username }}</td>
+          <td>{{ user.email }}</td>
+          <td>
+            {% if user.is_admin %}
+              <span class="badge bg-warning text-dark">Admin</span>
+            {% else %}
+              <span class="badge bg-secondary">User</span>
+            {% endif %}
+          </td>
+          <td>{{ user.created_at.strftime('%d %b %Y') }}</td>
+          <td>{{ user.papers|length }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

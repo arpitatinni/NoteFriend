@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ paper.title }} — ExamArchive{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+
+    <a href="{{ url_for('main.search') }}"
+       class="btn btn-sm btn-outline-secondary mb-3">← Back to search</a>
+
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+
+        <span class="badge {% if paper.file_type == 'Note' %}bg-success
+                     {% else %}bg-primary{% endif %} mb-2">
+          {{ paper.file_type }}
+        </span>
+
+        <h4 class="fw-bold mb-1">{{ paper.title }}</h4>
+        <p class="text-muted small mb-3">
+          Uploaded by <strong>{{ paper.uploader.username }}</strong>
+          on {{ paper.uploaded_at.strftime('%d %b %Y') }}
+        </p>
+
+        <table class="table table-bordered table-sm">
+          <tr>
+            <th style="width:160px">Course code</th>
+            <td>{{ paper.course_code }}</td>
+          </tr>
+          <tr>
+            <th>Course name</th>
+            <td>{{ paper.course_name }}</td>
+          </tr>
+          <tr>
+            <th>Department</th>
+            <td>{{ paper.department }}</td>
+          </tr>
+          <tr>
+            <th>Year</th>
+            <td>{{ paper.year }}</td>
+          </tr>
+          <tr>
+            <th>Average rating</th>
+            <td>⭐ {{ paper.average_rating() }} / 5</td>
+          </tr>
+          <tr>
+            <th>Tags</th>
+            <td>
+              {% for tag in paper.tags %}
+                <span class="badge bg-secondary me-1">{{ tag.name }}</span>
+              {% endfor %}
+              {% if not paper.tags %}
+                <span class="text-muted">No tags</span>
+              {% endif %}
+            </td>
+          </tr>
+        </table>
+
+        <a href="{{ url_for('main.download', paper_id=paper.id) }}"
+           class="btn btn-dark mt-2">Download PDF</a>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

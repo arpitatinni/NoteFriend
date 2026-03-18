@@ -1,114 +1,97 @@
 {% extends "base.html" %}
-{% block title %}Upload Paper — ExamArchive{% endblock %}
+{% block title %}Upload — ExamArchive{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-md-7">
 
-    <h3 class="mb-4 fw-bold">Upload a Past Paper</h3>
+    <h3 class="mb-4 fw-bold">Upload Notes or Past Paper</h3>
 
     <div class="card shadow-sm">
       <div class="card-body p-4">
-        <form method="POST" action="{{ url_for('main.upload') }}" enctype="multipart/form-data">
+        <form method="POST" action="{{ url_for('main.upload') }}"
+              enctype="multipart/form-data">
+
+          <!-- Type -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Upload type</label>
+            <select name="file_type" class="form-select" required>
+              <option value="Past Paper">Past Paper</option>
+              <option value="Note">Note</option>
+            </select>
+          </div>
 
           <!-- Title -->
           <div class="mb-3">
-            <label class="form-label fw-semibold">Paper title</label>
+            <label class="form-label fw-semibold">Title</label>
             <input type="text" name="title" class="form-control"
-                   placeholder="e.g. Data Structures Midterm 2023" required>
+                   placeholder="e.g. Midterm 2023 or Chapter 3 Notes" required>
           </div>
 
-          <!-- Department (controls the course dropdown) -->
+          <!-- Course code + Course name side by side -->
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Course code</label>
+              <input type="text" name="course_code" class="form-control"
+                     placeholder="e.g. CSE220" required>
+              <div class="form-text">Your university course code.</div>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Course name</label>
+              <input type="text" name="course_name" class="form-control"
+                     placeholder="e.g. Data Structures" required>
+              <div class="form-text">Full name of the course.</div>
+            </div>
+          </div>
+
+          <!-- Department -->
           <div class="mb-3">
             <label class="form-label fw-semibold">Department</label>
-            <select name="department_id" id="department-select" class="form-select" required>
-              <option value="">— Select department —</option>
-              {% for dept in departments %}
-                <option value="{{ dept.id }}">{{ dept.name }}</option>
-              {% endfor %}
-            </select>
-          </div>
-
-          <!-- Course (populated dynamically based on department) -->
-          <div class="mb-3">
-            <label class="form-label fw-semibold">Course</label>
-            <select name="course_id" id="course-select" class="form-select" required>
-              <option value="">— Select department first —</option>
-            </select>
+            <input type="text" name="department" class="form-control"
+                   placeholder="e.g. CSE" required>
           </div>
 
           <!-- Year -->
           <div class="mb-3">
-            <label class="form-label fw-semibold">Exam year</label>
+            <label class="form-label fw-semibold">Year</label>
             <input type="number" name="year" class="form-control"
                    placeholder="e.g. 2023" min="2000" max="2100" required>
           </div>
 
           <!-- Tags -->
           <div class="mb-3">
-            <label class="form-label fw-semibold">Tags
-              <span class="text-muted fw-normal">(comma separated)</span>
+            <label class="form-label fw-semibold">
+              Tags
+              <span class="text-muted fw-normal">(comma separated, optional)</span>
             </label>
             <input type="text" name="tags" class="form-control"
-                   placeholder="e.g. midterm, final, spring">
-            <div class="form-text">Tags help others find this paper faster.</div>
+                   placeholder="e.g. midterm, linked list, sorting">
+            <div class="form-text">
+              Tags help others find this faster. Add topic names, exam type, etc.
+            </div>
           </div>
 
           <!-- File -->
           <div class="mb-4">
             <label class="form-label fw-semibold">PDF file</label>
-            <input type="file" name="file" class="form-control" accept=".pdf" required>
-            <div class="form-text">Max file size: 16 MB. PDF only.</div>
+            <input type="file" name="file" class="form-control"
+                   accept=".pdf" required>
+            <div class="form-text">PDF only. Max size: 100 MB.</div>
           </div>
 
-          <button type="submit" class="btn btn-dark w-100">
-            Upload Paper
+          <button type="submit" class="btn btn-dark w-100 py-2">
+            Upload
           </button>
 
         </form>
       </div>
     </div>
 
-    <!-- Info box -->
     <div class="alert alert-info mt-3">
       <i class="bi bi-info-circle"></i>
-      Your paper will be reviewed by an admin before it appears publicly.
-      This usually takes less than 24 hours.
+      Your file will be reviewed by an admin before appearing publicly.
     </div>
 
   </div>
 </div>
-
-<!-- Dynamic course dropdown script -->
-<script>
-  const deptSelect   = document.getElementById('department-select');
-  const courseSelect = document.getElementById('course-select');
-
-  deptSelect.addEventListener('change', function () {
-    const deptId = this.value;
-    courseSelect.innerHTML = '<option value="">Loading...</option>';
-
-    if (!deptId) {
-      courseSelect.innerHTML = '<option value="">— Select department first —</option>';
-      return;
-    }
-
-    // Fetch courses for the selected department from our Flask route
-    fetch(`/courses/${deptId}`)
-      .then(res => res.json())
-      .then(courses => {
-        if (courses.length === 0) {
-          courseSelect.innerHTML = '<option value="">No courses found</option>';
-          return;
-        }
-        courseSelect.innerHTML = '<option value="">— Select course —</option>';
-        courses.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value       = c.id;
-          opt.textContent = `${c.code} — ${c.name}`;
-          courseSelect.appendChild(opt);
-        });
-      });
-  });
-</script>
 {% endblock %}
