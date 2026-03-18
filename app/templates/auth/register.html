@@ -1,37 +1,53 @@
 {% extends "base.html" %}
-{% block title %}Register — ExamArchive{% endblock %}
+{% block title %}Register — NoteFriend{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-md-5">
+  <div class="col-md-5 col-lg-4">
+
+    <div class="text-center mb-4">
+      <div style="font-size: 3rem;">🎓</div>
+      <h4 class="fw-bold">Create an account</h4>
+      <p class="text-muted">Join NoteFriend for free</p>
+    </div>
+
     <div class="card shadow-sm">
       <div class="card-body p-4">
-        <h4 class="card-title mb-4 text-center">Create an account</h4>
         <form method="POST" action="{{ url_for('auth.register') }}">
           <div class="mb-3">
-            <label class="form-label">Username</label>
-            <input type="text" name="username" class="form-control" required>
+            <label class="form-label fw-semibold">Username</label>
+            <input type="text" name="username"
+                   class="form-control" required>
           </div>
           <div class="mb-3">
-            <label class="form-label">Email</label>
-            <input type="email" name="email" class="form-control" required>
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email" name="email"
+                   class="form-control" required>
           </div>
           <div class="mb-3">
-            <label class="form-label">Password</label>
-            <input type="password" name="password" class="form-control" required>
+            <label class="form-label fw-semibold">Password</label>
+            <input type="password" name="password"
+                   class="form-control" required>
           </div>
-          <div class="mb-3">
-            <label class="form-label">Confirm password</label>
-            <input type="password" name="confirm_password" class="form-control" required>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Confirm password</label>
+            <input type="password" name="confirm_password"
+                   class="form-control" required>
           </div>
-          <button type="submit" class="btn btn-dark w-100">Register</button>
+          <button type="submit" class="btn btn-dark w-100 py-2">
+            <i class="bi bi-person-plus"></i> Create account
+          </button>
         </form>
-        <hr>
-        <p class="text-center mb-0">
-          Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>
-        </p>
       </div>
     </div>
+
+    <p class="text-center text-muted mt-3">
+      Already have an account?
+      <a href="{{ url_for('auth.login') }}" class="text-dark fw-semibold">
+        Log in
+      </a>
+    </p>
+
   </div>
 </div>
 {% endblock %}

@@ -13,10 +13,26 @@ main = Blueprint('main', __name__)
 # ── Homepage ───────────────────────────────────────────────────────────────
 @main.route('/')
 def home():
+    from app.models import User
     recent_papers = Paper.query.filter_by(is_approved=True)\
                                .order_by(Paper.uploaded_at.desc())\
                                .limit(6).all()
-    return render_template('main/home.html', recent_papers=recent_papers)
+    total_papers  = Paper.query.filter_by(
+                        is_approved=True, file_type='Past Paper').count()
+    total_notes   = Paper.query.filter_by(
+                        is_approved=True, file_type='Note').count()
+    total_courses = db.session.query(Paper.course_code)\
+                              .filter_by(is_approved=True)\
+                              .distinct().count()
+    total_users   = User.query.count()
+
+    return render_template('main/home.html',
+        recent_papers = recent_papers,
+        total_papers  = total_papers,
+        total_notes   = total_notes,
+        total_courses = total_courses,
+        total_users   = total_users
+    )
 
 
 # ── Search & filter ────────────────────────────────────────────────────────
